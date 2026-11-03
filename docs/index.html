@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Spending 支持</title>
+<style>
+  :root { --bg: #f7f7fa; --card: #ffffff; --text: #1c1c1e; --muted: #6e6e73; --accent: #0a84ff; --line: #e5e5ea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000000; --card: #1c1c1e; --text: #f2f2f7; --muted: #98989f; --accent: #0a84ff; --line: #38383a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+  header img { width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: 28px; margin: 0; }
+  .tagline { color: var(--muted); margin: 0; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px 20px; margin: 0 0 16px; }
+  h2 { font-size: 18px; margin: 16px 0 4px; }
+  h3 { font-size: 16px; margin: 14px 0 0; }
+  p, li { margin: 8px 0; }
+  ul { padding-left: 20px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="https://raw.githubusercontent.com/bryanwst1209-StrawTurtle/happy_spending/main/HappySpending/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Happy Spending 图标">
+    <div>
+      <h1>Happy Spending</h1>
+      <p class="tagline">免费、无广告的 iPhone 记账本</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>常见问题</h2>
+    <h3>自动记账怎么设置?</h3>
+    <p>打开 app,进入"设置 → 自动入账",里面有 Apple Pay、屏幕识别、支付通知三种方式的分步说明，屏幕识别还可以一键添加快捷指令。</p>
+    <h3>换手机或重装后，数据怎么带过去?</h3>
+    <p>在"设置 → 备份与恢复"里导出备份文件(建议存到 iCloud 云盘),在新手机上用"从备份恢复"选中这个文件即可。也可以打开自动备份，每天自动存一份到你选择的文件夹。</p>
+    <h3>为什么有的账是"未分类"?</h3>
+    <p>支付通知里只有金额、没有商户名，这类账会先放进账单页的"待归类"。归好一次之后，同一商户以后会自动用这个分类。</p>
+  </section>
+
+  <section>
+    <h2>联系我们</h2>
+    <p>遇到问题或有建议，欢迎在 <a href="https://github.com/bryanwst1209-StrawTurtle/happy_spending/issues">GitHub</a> 上留言。</p>
+  </section>
+
+  <section>
+    <h2>隐私</h2>
+    <p>Happy Spending 不收集任何数据，账单只保存在你的设备上。详见<a href="privacy.html">隐私政策</a>。</p>
+  </section>
+</main>
+</body>
+</html>

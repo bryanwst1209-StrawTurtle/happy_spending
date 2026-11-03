@@ -8,6 +8,12 @@ struct HappySpendingApp: App {
     @State private var backup = BackupService()
     @State private var achievements = AchievementCenter()
 
+    init() {
+        #if DEBUG
+        DemoData.seedIfRequested(in: SharedModelContainer.shared.mainContext)
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             RootTabView()
