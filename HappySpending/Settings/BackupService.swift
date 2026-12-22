@@ -50,10 +50,10 @@ final class BackupService {
             .appending(path: "Backups")
     }
 
-    func needsReminder(hasEntries: Bool, now: Date = .now) -> Bool {
+    func needsReminder(hasEntries: Bool, isPro: Bool, now: Date = .now) -> Bool {
         BackupFiles.needsReminder(
             autoBackupOn: isAutoBackupOn, lastExport: lastExport, hasEntries: hasEntries, now: now,
-            lastAutoBackup: lastAutoBackup, autoBackupFailing: lastError != nil
+            lastAutoBackup: lastAutoBackup, autoBackupFailing: lastError != nil, isPro: isPro
         )
     }
 
@@ -89,8 +89,9 @@ final class BackupService {
         setError(nil)
     }
 
-    func autoBackupIfNeeded(context: ModelContext, appearance: AppearanceModel, now: Date = .now) async {
-        guard isAutoBackupOn,
+    /// 自动备份是 Pro 功能:没开通(或退款)时不写,文件夹设置保留,重新开通后照常备份。
+    func autoBackupIfNeeded(context: ModelContext, appearance: AppearanceModel, isPro: Bool, now: Date = .now) async {
+        guard isPro, isAutoBackupOn,
               BackupFiles.needsAutoBackup(lastAutoBackup: lastAutoBackup, now: now, calendar: .current)
         else { return }
         await backUp(context: context, appearance: appearance, now: now)

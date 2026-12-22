@@ -9,6 +9,7 @@ struct BackupSection: View {
     @Environment(AppearanceModel.self) private var appearance
     @Environment(BackupService.self) private var backup
     @Environment(AchievementCenter.self) private var achievements
+    @Environment(ProStore.self) private var pro
     @Query(LedgerQueries.earliest()) private var anyEntry: [LedgerEntry]
 
     private enum Picking { case backupFile, folder }
@@ -28,49 +29,18 @@ struct BackupSection: View {
 
     var body: some View {
         Section {
-            ShareLink(
-                item: BackupFile(
-                    name: BackupFiles.manualName(at: .now, calendar: .current),
-                    data: { [context, appearance, backup, achievements] in
-                        let data = try backup.exportData(context: context, appearance: appearance)
-                        achievements.check(context: context, backup: backup)
-                        return data
-                    }
-                ),
-                preview: SharePreview("开心记 备份")
-            ) {
-                Label("导出备份", systemImage: "square.and.arrow.up")
-            }
-            .appRowBackground()
-
-            Button { pick(.backupFile) } label: {
-                Label("从备份恢复", systemImage: "arrow.counterclockwise")
-            }
-            .appRowBackground()
-
-            if let folder = backup.folderName {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("自动备份到「\(folder)」", systemImage: "clock.arrow.circlepath")
-                    Text(statusText)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    if let error = backup.lastError {
-                        Text(error).font(.footnote).foregroundStyle(.red)
-                    }
-                }
-                .appRowBackground()
-                Button(backup.lastError == nil ? "更换文件夹" : "重新选择文件夹") { pick(.folder) }
-                    .appRowBackground()
-                Button("关闭自动备份", role: .destructive) { backup.turnOffAutoBackup() }
-                    .appRowBackground()
+            if pro.isUnlocked {
+                unlockedRows
             } else {
-                Button { pick(.folder) } label: {
-                    Label("选择自动备份文件夹", systemImage: "folder.badge.plus")
-                }
-                .appRowBackground()
+                ProLockedRow(title: "导出备份", systemImage: "square.and.arrow.up")
+                    .appRowBackground()
+                ProLockedRow(title: "从备份恢复", systemImage: "arrow.counterclockwise")
+                    .appRowBackground()
+                ProLockedRow(title: "选择自动备份文件夹", systemImage: "folder.badge.plus")
+                    .appRowBackground()
             }
 
-            // 只要本地有恢复前备份就给出导出入口(文件夹失效时它会落在本地)。
+            // 只要本地有恢复前备份就给出导出入口(文件夹失效时它会落在本地)。那是用户自己的数据,不上锁。
             if let local = backup.localPreRestoreBackup,
                FileManager.default.fileExists(atPath: local.path(percentEncoded: false)) {
                 ShareLink(item: local) {
@@ -81,12 +51,13 @@ struct BackupSection: View {
         } header: {
             HStack(spacing: 6) {
                 Text("备份与恢复")
-                if backup.needsReminder(hasEntries: !anyEntry.isEmpty) {
+                if backup.needsReminder(hasEntries: !anyEntry.isEmpty, isPro: pro.isUnlocked) {
                     Circle().fill(.red).frame(width: 8, height: 8)
                 }
             }
         } footer: {
-            Text("自动备份每天第一次打开 app 时写一份,只保留最近 7 份。恢复会整体替换现有数据,替换前会先自动存一份恢复前备份。")
+            Text((pro.isUnlocked ? "" : "备份与恢复是开心记 Pro 的功能。")
+                 + "自动备份每天第一次打开 app 时写一份,只保留最近 7 份。恢复会整体替换现有数据,替换前会先自动存一份恢复前备份。")
         }
         .fileImporter(
             isPresented: $isImporting,
@@ -122,6 +93,52 @@ struct BackupSection: View {
             isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })
         ) {
             Button("好") {}
+        }
+    }
+
+    /// 开通 Pro 后的三项:导出、从备份恢复、自动备份文件夹。
+    @ViewBuilder
+    private var unlockedRows: some View {
+        ShareLink(
+            item: BackupFile(
+                name: BackupFiles.manualName(at: .now, calendar: .current),
+                data: { [context, appearance, backup, achievements] in
+                    let data = try backup.exportData(context: context, appearance: appearance)
+                    achievements.check(context: context, backup: backup)
+                    return data
+                }
+            ),
+            preview: SharePreview("开心记 备份")
+        ) {
+            Label("导出备份", systemImage: "square.and.arrow.up")
+        }
+        .appRowBackground()
+
+        Button { pick(.backupFile) } label: {
+            Label("从备份恢复", systemImage: "arrow.counterclockwise")
+        }
+        .appRowBackground()
+
+        if let folder = backup.folderName {
+            VStack(alignment: .leading, spacing: 4) {
+                Label("自动备份到「\(folder)」", systemImage: "clock.arrow.circlepath")
+                Text(statusText)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                if let error = backup.lastError {
+                    Text(error).font(.footnote).foregroundStyle(.red)
+                }
+            }
+            .appRowBackground()
+            Button(backup.lastError == nil ? "更换文件夹" : "重新选择文件夹") { pick(.folder) }
+                .appRowBackground()
+            Button("关闭自动备份", role: .destructive) { backup.turnOffAutoBackup() }
+                .appRowBackground()
+        } else {
+            Button { pick(.folder) } label: {
+                Label("选择自动备份文件夹", systemImage: "folder.badge.plus")
+            }
+            .appRowBackground()
         }
     }
 

@@ -27,7 +27,7 @@ struct RootTabView: View {
                 .badge(pendingCount)
             Tab("统计", systemImage: "chart.pie.fill", value: .stats) { StatsView() }
             Tab("设置", systemImage: "gearshape.fill", value: .settings) { SettingsView() }
-                .badge(backup.needsReminder(hasEntries: !anyEntry.isEmpty) ? Text("!") : nil)
+                .badge(backup.needsReminder(hasEntries: !anyEntry.isEmpty, isPro: pro.isUnlocked) ? Text("!") : nil)
         }
         // 打开或回到前台:刷新 Pro 状态、记下今天打开过、自动备份(没开就跳过)、检查成就。
         .task {
@@ -61,7 +61,7 @@ struct RootTabView: View {
     private func appeared() async {
         await pro.refresh()
         achievements.appeared(context: context, backup: backup)
-        await backup.autoBackupIfNeeded(context: context, appearance: appearance)
+        await backup.autoBackupIfNeeded(context: context, appearance: appearance, isPro: pro.isUnlocked)
         achievements.check(context: context, backup: backup)
     }
 }
