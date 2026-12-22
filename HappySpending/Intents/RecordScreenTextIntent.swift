@@ -20,6 +20,8 @@ struct RecordScreenTextIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        // 自动记账是 Pro 功能:没开通时不记账,返回提示文字(不报错),用户加了"显示通知"就能看到。
+        guard await ProStore.currentlyUnlocked() else { return .result(value: ProAccess.autoRecordLocked) }
         do {
             let result = try PaymentCapture.recordScreenText(
                 text, in: SharedModelContainer.shared.mainContext

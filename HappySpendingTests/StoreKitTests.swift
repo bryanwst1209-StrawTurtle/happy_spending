@@ -70,4 +70,38 @@ private final class BundleToken {}
         #expect(await store.restore() == ProAccess.restoreMessage(found: false))
         #expect(!store.isUnlocked)
     }
+
+    private func entryCount() throws -> Int {
+        try SharedModelContainer.shared.mainContext.fetchCount(FetchDescriptor<LedgerEntry>())
+    }
+
+    @Test func lockedShortcutsRecordNothingAndSayWhy() async throws {
+        let before = try entryCount()
+        var applePay = RecordApplePayIntent()
+        applePay.merchant = "Pro测试商户"
+        applePay.amount = "12.5"
+        var screen = RecordScreenTextIntent()
+        screen.text = "支付成功\n¥12.50\n收款方 Pro测试商户"
+        var notification = RecordNotificationIntent()
+        notification.notificationTitle = "交易提醒"
+        notification.notificationBody = "你有一笔12.50元的支出"
+        #expect(try await applePay.perform().value == ProAccess.autoRecordLocked)
+        #expect(try await screen.perform().value == ProAccess.autoRecordLocked)
+        #expect(try await notification.perform().value == ProAccess.autoRecordLocked)
+        #expect(try entryCount() == before)
+    }
+
+    @Test func unlockedShortcutStillRecords() async throws {
+        _ = try await session.buyProduct(identifier: ProAccess.productID)
+        let context = SharedModelContainer.shared.mainContext
+        let before = try entryCount()
+        var applePay = RecordApplePayIntent()
+        applePay.merchant = "Pro测试商户"
+        applePay.amount = "12.5"
+        #expect(try await applePay.perform().value != ProAccess.autoRecordLocked)
+        #expect(try entryCount() == before + 1)
+        let mine = try context.fetch(FetchDescriptor<LedgerEntry>()).filter { $0.merchant == "Pro测试商户" }
+        mine.forEach(context.delete)
+        try context.save()
+    }
 }
