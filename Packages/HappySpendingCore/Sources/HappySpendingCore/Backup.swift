@@ -77,7 +77,7 @@ public enum BackupError: Error, Equatable, LocalizedError {
 
     public var message: String {
         switch self {
-        case .notABackup: "这不是 Happy Spending 的备份文件"
+        case .notABackup: "这不是开心记的备份文件"
         case .tooNew: "这个备份来自更新版本的 app,请先升级再恢复"
         case .corrupted: "备份文件已损坏"
         }

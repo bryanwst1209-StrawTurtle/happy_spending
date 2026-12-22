@@ -164,7 +164,7 @@ struct BackupTests {
     }
 
     @Test func errorsHaveReadableChineseMessages() {
-        #expect(BackupError.notABackup.message == "这不是 Happy Spending 的备份文件")
+        #expect(BackupError.notABackup.message == "这不是开心记的备份文件")
         #expect(BackupError.tooNew.message == "这个备份来自更新版本的 app,请先升级再恢复")
         #expect(BackupError.corrupted.message == "备份文件已损坏")
     }
