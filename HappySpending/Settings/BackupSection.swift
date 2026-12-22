@@ -37,7 +37,7 @@ struct BackupSection: View {
                         return data
                     }
                 ),
-                preview: SharePreview("Happy Spending 备份")
+                preview: SharePreview("开心记 备份")
             ) {
                 Label("导出备份", systemImage: "square.and.arrow.up")
             }

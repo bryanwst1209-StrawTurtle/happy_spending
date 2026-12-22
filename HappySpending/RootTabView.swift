@@ -54,6 +54,8 @@ struct RootTabView: View {
             }
         }
         .sensoryFeedback(.success, trigger: achievements.toast) { _, new in new != nil }
+        // 所有锁住的入口都只设置 showPaywall,开通页统一从这里弹出。
+        .sheet(isPresented: Bindable(pro).showPaywall) { PaywallView() }
     }
 
     private func appeared() async {
