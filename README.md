@@ -1,6 +1,6 @@
 # happy_spending
 
-无广告、免费、干净的 iOS 记账 app(iOS 26+,SwiftUI + SwiftData)。
+开心记(仓库名 happy_spending):永远没有广告的 iOS 记账 app(iOS 26+,SwiftUI + SwiftData)。基础功能免费，自动记账、备份恢复、CSV、照片背景在一次买断的「开心记 Pro」里。
 
 - 设计文档:`docs/superpowers/specs/2026-10-10-bookkeeping-app-design.md`
 - 实现计划:`docs/superpowers/plans/2026-10-10-happy-spending-v1.md`
@@ -11,6 +11,7 @@
 - 待归类设计:`docs/superpowers/specs/2026-10-16-pending-categorization-design.md`
 - 备份与恢复设计:`docs/superpowers/specs/2026-10-27-backup-and-restore-design.md`
 - 成就徽章设计:`docs/superpowers/specs/2026-10-27-achievements-design.md`
+- 开心记 Pro(一次买断)设计:`docs/superpowers/specs/2026-11-27-pro-purchase-design.md`
 
 ## 结构
 
@@ -33,6 +34,11 @@ sh scripts/install-git-hooks.sh
 # 编译 App
 xcodebuild -project HappySpending.xcodeproj -scheme HappySpending \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+
+# 跑 app 宿主测试(购买、恢复、退款、快捷指令闸门,用 StoreKit/HappySpending.storekit 模拟商店)
+# 必须用 iOS 27.0 及以上的模拟器:iOS 26.5 模拟器的 StoreKit 测试有已知 bug,购买会报 notEntitled
+xcodebuild -project HappySpending.xcodeproj -scheme HappySpending \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' test -only-testing:HappySpendingTests
 ```
 
 ## 装到自己的 iPhone
