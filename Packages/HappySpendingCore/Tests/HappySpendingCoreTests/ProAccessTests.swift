@@ -20,6 +20,15 @@ struct ProAccessTests {
         #expect(ProAccess.isUnlocked(by: [grant(revoked: .now), grant(verified: false), grant()]))
     }
 
+    /// 快捷指令在后台运行时 StoreKit 可能一时什么都查不到:这时沿用上次确认的结果,不能把付过钱的人挡在外面。
+    @Test func shortcutsFallBackToTheCacheOnlyWhenStoreKitShowsNothing() {
+        #expect(ProAccess.shortcutUnlocked(grants: [], cached: true))
+        #expect(!ProAccess.shortcutUnlocked(grants: [], cached: false))
+        #expect(ProAccess.shortcutUnlocked(grants: [grant()], cached: false))
+        #expect(!ProAccess.shortcutUnlocked(grants: [grant(revoked: .now)], cached: true))
+        #expect(!ProAccess.shortcutUnlocked(grants: [grant(verified: false)], cached: true))
+    }
+
     @Test func copyMatchesTheSpecWordForWord() {
         #expect(ProAccess.title == "开心记 Pro")
         #expect(ProAccess.tagline == "一次购买,永久使用")

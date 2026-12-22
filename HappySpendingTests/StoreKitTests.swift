@@ -76,6 +76,7 @@ private final class BundleToken {}
     }
 
     @Test func lockedShortcutsRecordNothingAndSayWhy() async throws {
+        UserDefaults.standard.set(false, forKey: ProStore.cacheKey)
         let before = try entryCount()
         var applePay = RecordApplePayIntent()
         applePay.merchant = "Pro测试商户"
@@ -91,6 +92,25 @@ private final class BundleToken {}
         #expect(try entryCount() == before)
     }
 
+    /// 后台运行时 StoreKit 一时查不到任何交易:沿用缓存里的"已开通",照常记账,也不把缓存改成未开通。
+    @Test func shortcutTrustsTheCacheWhenStoreKitShowsNothing() async throws {
+        UserDefaults.standard.set(true, forKey: ProStore.cacheKey)
+        defer { UserDefaults.standard.set(false, forKey: ProStore.cacheKey) }
+        let context = SharedModelContainer.shared.mainContext
+        let before = try entryCount()
+        var applePay = RecordApplePayIntent()
+        applePay.merchant = "Pro测试商户"
+        applePay.amount = "8.8"
+        let value = try await applePay.perform().value
+        let mine = try context.fetch(FetchDescriptor<LedgerEntry>()).filter { $0.merchant == "Pro测试商户" }
+        mine.forEach(context.delete)
+        try context.save()
+        #expect(value != ProAccess.autoRecordLocked)
+        #expect(mine.count == 1)
+        #expect(try entryCount() == before)
+        #expect(UserDefaults.standard.bool(forKey: ProStore.cacheKey))
+    }
+
     @Test func unlockedShortcutStillRecords() async throws {
         _ = try await session.buyProduct(identifier: ProAccess.productID)
         let context = SharedModelContainer.shared.mainContext
@@ -103,5 +123,6 @@ private final class BundleToken {}
         let mine = try context.fetch(FetchDescriptor<LedgerEntry>()).filter { $0.merchant == "Pro测试商户" }
         mine.forEach(context.delete)
         try context.save()
+        UserDefaults.standard.set(false, forKey: ProStore.cacheKey)
     }
 }

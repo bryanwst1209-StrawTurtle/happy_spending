@@ -33,8 +33,22 @@ final class ProStore {
         isUnlocked = forcedUnlocked || defaults.bool(forKey: Self.cacheKey)
     }
 
-    /// 查一次 StoreKit,写缓存并返回是否开通。快捷指令在 perform 里直接调用。
+    /// 查一次 StoreKit,写缓存并返回是否开通(app 自己刷新时用,以 StoreKit 为准)。
     static func currentlyUnlocked(defaults: UserDefaults = .standard) async -> Bool {
+        let unlocked = ProAccess.isUnlocked(by: await currentGrants())
+        defaults.set(unlocked, forKey: cacheKey)
+        return unlocked
+    }
+
+    /// 快捷指令在 perform 里调用:StoreKit 一笔都查不到时沿用缓存,也不改缓存(规则见 `ProAccess.shortcutUnlocked`)。
+    static func unlockedForShortcut(defaults: UserDefaults = .standard) async -> Bool {
+        let grants = await currentGrants()
+        let unlocked = ProAccess.shortcutUnlocked(grants: grants, cached: defaults.bool(forKey: cacheKey))
+        if !grants.isEmpty { defaults.set(unlocked, forKey: cacheKey) }
+        return unlocked
+    }
+
+    private static func currentGrants() async -> [ProAccess.Grant] {
         var grants: [ProAccess.Grant] = []
         for await result in Transaction.currentEntitlements {
             switch result {
@@ -46,9 +60,7 @@ final class ProStore {
                                     revocationDate: transaction.revocationDate))
             }
         }
-        let unlocked = ProAccess.isUnlocked(by: grants)
-        defaults.set(unlocked, forKey: cacheKey)
-        return unlocked
+        return grants
     }
 
     /// 监听别的设备上的购买、家人共享、退款、Ask to Buy 通过;只启动一次。

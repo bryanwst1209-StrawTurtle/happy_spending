@@ -22,6 +22,13 @@ public enum ProAccess {
         grants.contains { $0.isVerified && $0.productID == productID && $0.revocationDate == nil }
     }
 
+    /// 快捷指令用的判断。后台运行时 StoreKit 可能一时一笔交易都查不到(刚装好、刚恢复设备、家人共享还没同步):
+    /// 这时沿用上次确认的结果,免得付过钱的人的账被悄悄拒记。查到了交易就以交易为准。
+    /// 代价:退款后、下次打开 app 之前,快捷指令可能还会记账;打开 app 时的刷新会把缓存改掉。
+    public static func shortcutUnlocked(grants: [Grant], cached: Bool) -> Bool {
+        grants.isEmpty ? cached : isUnlocked(by: grants)
+    }
+
     public static let title = "开心记 Pro"
     public static let tagline = "一次购买,永久使用"
     public static let restoreTitle = "恢复购买"
