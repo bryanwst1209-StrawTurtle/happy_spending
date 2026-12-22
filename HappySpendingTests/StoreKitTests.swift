@@ -57,6 +57,19 @@ private final class BundleToken {}
         #expect(!ProStore(defaults: defaults).isUnlocked)
     }
 
+    /// 点"重试"后要看得出正在加载:转圈,而不是一直停在"暂时连不上 App Store"。
+    @Test func loadingTheProductIsVisibleWhileItLoads() async throws {
+        let store = ProStore(defaults: freshDefaults())
+        #expect(!store.isLoadingProduct)
+        let load = Task { await store.loadProduct() }
+        await Task.yield()
+        #expect(store.isLoadingProduct)
+        #expect(!store.productLoadFailed)
+        await load.value
+        #expect(!store.isLoadingProduct)
+        #expect(store.product != nil)
+    }
+
     @Test func restoreFindsAnEarlierPurchase() async throws {
         _ = try await session.buyProduct(identifier: ProAccess.productID)
         let store = ProStore(defaults: freshDefaults())

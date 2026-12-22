@@ -19,6 +19,8 @@ final class ProStore {
     private(set) var isUnlocked: Bool
     private(set) var product: Product?
     private(set) var productLoadFailed = false
+    /// 正在取商品;开通页据此显示转圈(点"重试"后也看得出在加载)。
+    private(set) var isLoadingProduct = false
     private(set) var isPurchasing = false
     /// 任何锁住的入口只要把它设为 true,RootTabView 就会弹出开通页。
     var showPaywall = false
@@ -80,6 +82,9 @@ final class ProStore {
     }
 
     func loadProduct() async {
+        isLoadingProduct = true
+        productLoadFailed = false
+        defer { isLoadingProduct = false }
         do {
             product = try await Product.products(for: [ProAccess.productID]).first
             productLoadFailed = product == nil

@@ -77,7 +77,9 @@ struct PaywallView: View {
                 .frame(maxWidth: .infinity, minHeight: 50)
         } else {
             VStack(spacing: 14) {
-                if let product = pro.product {
+                if pro.isLoadingProduct {
+                    ProgressView().frame(minHeight: 50)
+                } else if let product = pro.product {
                     Button {
                         Task { message = await pro.purchase().message }
                     } label: {
