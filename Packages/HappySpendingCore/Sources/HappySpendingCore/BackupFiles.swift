@@ -48,8 +48,10 @@ public enum BackupFiles {
     /// - 开着自动备份,但一直失败,超过 3 天没有成功过("以为在备份、其实没有")。
     public static func needsReminder(
         autoBackupOn: Bool, lastExport: Date?, hasEntries: Bool, now: Date,
-        lastAutoBackup: Date? = nil, autoBackupFailing: Bool = false
+        lastAutoBackup: Date? = nil, autoBackupFailing: Bool = false, isPro: Bool = true
     ) -> Bool {
+        // 备份是 Pro 功能,不提醒免费用户做他们做不了的事。
+        guard isPro else { return false }
         if autoBackupOn {
             guard autoBackupFailing else { return false }
             guard let lastAutoBackup else { return true }

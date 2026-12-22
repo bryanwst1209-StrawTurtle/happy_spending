@@ -1,8 +1,22 @@
 import SwiftUI
 
 struct AutoRecordHelpView: View {
+    @Environment(ProStore.self) private var pro
+
     var body: some View {
         List {
+            if !pro.isUnlocked {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("自动记账需要开通 Pro", systemImage: "lock.fill").font(.headline)
+                        Text("下面的步骤可以先看、先设置,开通后快捷指令就会开始记账。")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    Button("了解开心记 Pro") { pro.showPaywall = true }
+                }
+            }
+
             Section {
                 Text("三种方式帮你自动记支出,账单里都带“自动”标记:刷钱包里的卡(Apple Pay)、在微信/支付宝里直接付款(屏幕识别)、在其他 app 里用微信/支付宝付款(通知)。每种设置一次就行。")
             } header: {

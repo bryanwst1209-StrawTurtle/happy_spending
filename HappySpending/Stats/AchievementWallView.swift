@@ -7,6 +7,7 @@ struct AchievementWallView: View {
     @Environment(\.modelContext) private var context
     @Environment(AchievementCenter.self) private var center
     @Environment(BackupService.self) private var backup
+    @Environment(ProStore.self) private var pro
     @Query private var unlocks: [AchievementUnlock]
 
     @State private var facts = AchievementFacts()
@@ -86,7 +87,7 @@ struct AchievementWallView: View {
             formatter.dateFormat = "M月d日解锁"
             return formatter.string(from: date)
         }
-        return Achievements.progress(badge, facts)
+        return Achievements.progress(badge, facts, isPro: pro.isUnlocked)
     }
 
     private func color(_ category: Achievement.Category) -> Color {

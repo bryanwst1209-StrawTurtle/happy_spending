@@ -5,6 +5,7 @@ import HappySpendingCore
 /// 设置页的"外观":默认 / 预设色盘 / 相册图片,浓淡,删除图片。
 struct AppearanceSection: View {
     @Environment(AppearanceModel.self) private var appearance
+    @Environment(ProStore.self) private var pro
 
     @State private var pick: PhotosPickerItem?
     @State private var isProcessing = false
@@ -28,19 +29,33 @@ struct AppearanceSection: View {
                         Image(uiImage: image).resizable().scaledToFill()
                     }
                 }
-                PhotosPicker(selection: $pick, matching: .images) {
-                    tile(label: "从相册选") {
-                        ZStack {
-                            Color.secondary.opacity(0.12)
-                            if isProcessing {
-                                ProgressView()
-                            } else {
-                                Image(systemName: "photo.badge.plus").font(.title3)
+                if pro.isUnlocked {
+                    PhotosPicker(selection: $pick, matching: .images) {
+                        tile(label: "从相册选") {
+                            ZStack {
+                                Color.secondary.opacity(0.12)
+                                if isProcessing {
+                                    ProgressView()
+                                } else {
+                                    Image(systemName: "photo.badge.plus").font(.title3)
+                                }
                             }
                         }
                     }
+                    .buttonStyle(.plain)
+                } else {
+                    // 相册背景是 Pro 功能;已经设好的"我的图片"照常显示、可选、可删。
+                    Button { pro.showPaywall = true } label: {
+                        tile(label: "从相册选") {
+                            ZStack {
+                                Color.secondary.opacity(0.12)
+                                Image(systemName: "lock.fill").font(.title3).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("需要开心记 Pro")
                 }
-                .buttonStyle(.plain)
             }
             .padding(.vertical, 6)
             .appRowBackground()

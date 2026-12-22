@@ -5,6 +5,7 @@ import HappySpendingCore
 /// 账单页的"本月"模式:只从数据库查所选月份的账。
 struct MonthBillsList: View {
     @Environment(\.modelContext) private var context
+    @Environment(ProStore.self) private var pro
     @Query private var entries: [LedgerEntry]
 
     let month: Date
@@ -113,27 +114,38 @@ struct MonthBillsList: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    ShareLink(
-                        item: CSVFile(
-                            name: CSVExporter.fileName(for: .month(month), calendar: calendar),
-                            rows: { [rows] in rows }
-                        ),
-                        preview: SharePreview("导出 \(monthTitle)")
-                    ) { Label("导出当月 CSV", systemImage: "calendar") }
-                    ShareLink(
-                        item: CSVFile(
-                            name: CSVExporter.fileName(for: nil, calendar: calendar),
-                            rows: { [container = context.container] in
-                                try container.mainContext.fetch(LedgerQueries.all()).map(\.row)
-                            }
-                        ),
-                        preview: SharePreview("导出全部账单")
-                    ) { Label("导出全部 CSV", systemImage: "tray.full") }
+                    if pro.isUnlocked {
+                        csvShareLinks
+                    } else {
+                        Button { pro.showPaywall = true } label: { Label("导出当月 CSV", systemImage: "lock.fill") }
+                        Button { pro.showPaywall = true } label: { Label("导出全部 CSV", systemImage: "lock.fill") }
+                    }
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
             }
         }
+    }
+
+    /// 开通 Pro 后的两种 CSV 导出。
+    @ViewBuilder
+    private var csvShareLinks: some View {
+        ShareLink(
+            item: CSVFile(
+                name: CSVExporter.fileName(for: .month(month), calendar: calendar),
+                rows: { [rows] in rows }
+            ),
+            preview: SharePreview("导出 \(monthTitle)")
+        ) { Label("导出当月 CSV", systemImage: "calendar") }
+        ShareLink(
+            item: CSVFile(
+                name: CSVExporter.fileName(for: nil, calendar: calendar),
+                rows: { [container = context.container] in
+                    try container.mainContext.fetch(LedgerQueries.all()).map(\.row)
+                }
+            ),
+            preview: SharePreview("导出全部账单")
+        ) { Label("导出全部 CSV", systemImage: "tray.full") }
     }
 
     private var summaryRow: some View {

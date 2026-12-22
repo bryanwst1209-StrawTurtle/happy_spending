@@ -152,9 +152,10 @@ public enum Achievements {
         }
     }
 
-    /// 未解锁时徽章下面那行字。
-    public static func progress(_ badge: Achievement, _ f: AchievementFacts) -> String {
-        switch badge {
+    /// 未解锁时徽章下面那行字。没开通 Pro 时,靠 Pro 功能才能拿的两个徽章说明要先开通。
+    public static func progress(_ badge: Achievement, _ f: AchievementFacts, isPro: Bool = true) -> String {
+        if !isPro, badge == .firstAuto || badge == .firstBackup { return ProAccess.badgeLocked }
+        return switch badge {
         case .firstEntry: "记下第一笔账"
         case .firstAuto: "设置一次自动入账"
         case .firstBackup: "导出一次备份"
