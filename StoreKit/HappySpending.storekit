@@ -1,0 +1,32 @@
+{
+  "identifier": "6C1F0A2E",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "18.0",
+      "familyShareable": true,
+      "internalID": "6740000001",
+      "localizations": [
+        {
+          "description": "一次购买,永久使用:自动记账、备份与恢复、导出 CSV、相册背景,以及以后新增的高级功能。",
+          "displayName": "开心记 Pro",
+          "locale": "zh_Hans"
+        }
+      ],
+      "productID": "com.strawturtle.happyspending.pro",
+      "referenceName": "开心记 Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "zh_Hans",
+    "_storefront": "CHN",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

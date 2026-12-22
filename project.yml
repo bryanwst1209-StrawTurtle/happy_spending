@@ -36,3 +36,22 @@ targets:
         CODE_SIGN_STYLE: Automatic
         # 个人开发者账号(Bryan Wang (Personal Team))。团队 ID 本来就嵌在每个签过名的 app 里,不是秘密。
         DEVELOPMENT_TEAM: V39F967X54
+    scheme:
+      testTargets:
+        - HappySpendingTests
+      storeKitConfiguration: StoreKit/HappySpending.storekit
+  HappySpendingTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HappySpendingTests
+      - path: StoreKit/HappySpending.storekit
+        buildPhase: resources
+    dependencies:
+      - target: HappySpending
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.strawturtle.happyspending.tests
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
